@@ -62,6 +62,7 @@ type Client struct {
 // DefaultClientOptions read from the environment (OPENAI_API_KEY,
 // OPENAI_ADMIN_KEY, OPENAI_ORG_ID, OPENAI_PROJECT_ID, OPENAI_WEBHOOK_SECRET,
 // OPENAI_BASE_URL). This should be used to initialize new clients.
+// DefaultClientOptions 从环境变量读取配置
 func DefaultClientOptions() []option.RequestOption {
 	defaults := []option.RequestOption{option.WithHTTPClient(defaultHTTPClient()), option.WithEnvironmentProduction()}
 	if o, ok := os.LookupEnv("OPENAI_BASE_URL"); ok {
@@ -104,13 +105,17 @@ func NewClient(opts ...option.RequestOption) (r Client) {
 	r = Client{Options: opts}
 
 	r.Completions = NewCompletionService(opts...)
+	// 文本聊天,提供文本生成的能力,实现对话功能
 	r.Chat = NewChatService(opts...)
 	r.Embeddings = NewEmbeddingService(opts...)
 	r.Files = NewFileService(opts...)
 	r.Images = NewImageService(opts...)
 	r.Audio = NewAudioService(opts...)
+	// 违禁词检测
 	r.Moderations = NewModerationService(opts...)
+	// 提供对模型的 `List`/`ListAutoPaging`/`Get`/`Delete` 的能力,主要是模型的能力
 	r.Models = NewModelService(opts...)
+	// 
 	r.FineTuning = NewFineTuningService(opts...)
 	r.Graders = NewGraderService(opts...)
 	r.VectorStores = NewVectorStoreService(opts...)

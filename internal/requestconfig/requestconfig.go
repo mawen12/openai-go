@@ -107,12 +107,15 @@ type PreRequestOptionFunc func(*RequestConfig) error
 func (s RequestOptionFunc) Apply(r *RequestConfig) error    { return s(r) }
 func (s PreRequestOptionFunc) Apply(r *RequestConfig) error { return s(r) }
 
+// 基于配置构造请求
 func NewRequestConfig(ctx context.Context, method string, u string, body any, dst any, opts ...RequestOption) (*RequestConfig, error) {
 	var reader io.Reader
 
+	// 默认为 json
 	contentType := "application/json"
 	hasSerializationFunc := false
 
+	// handle body [json/[]byte/Reader]
 	if body, ok := body.(json.Marshaler); ok {
 		content, err := body.MarshalJSON()
 		if err != nil {
@@ -171,10 +174,12 @@ func NewRequestConfig(ctx context.Context, method string, u string, body any, ds
 		reader = buf
 	}
 
+	// 构造请求
 	req, err := http.NewRequestWithContext(ctx, method, u, nil)
 	if err != nil {
 		return nil, err
 	}
+	// handle req header
 	if reader != nil {
 		req.Header.Set("Content-Type", contentType)
 	}
@@ -190,12 +195,13 @@ func NewRequestConfig(ctx context.Context, method string, u string, body any, ds
 		req.Header.Add(k, v)
 	}
 	cfg := RequestConfig{
-		MaxRetries: 2,
+		MaxRetries: 2, // 默认两次重试
 		Context:    ctx,
 		Request:    req,
 		HTTPClient: http.DefaultClient,
 		Body:       reader,
 	}
+	// set response
 	cfg.ResponseBodyInto = dst
 	cfg.Security = Security{
 		BearerAuth:      true,
@@ -234,9 +240,13 @@ type HTTPDoer interface {
 // Editing the variables inside RequestConfig directly is unstable api. Prefer
 // composing the RequestOption instead if possible.
 type RequestConfig struct {
+	// 重试次数
 	MaxRetries     int
+	// 请求超时
 	RequestTimeout time.Duration
+	// 请求上下文
 	Context        context.Context
+	// 原始的请求,基于 BaseURL, 
 	Request        *http.Request
 	BaseURL        *url.URL
 	// DefaultBaseURL will be used if BaseURL is not explicitly overridden using
@@ -257,6 +267,7 @@ type RequestConfig struct {
 	// If ResponseBodyInto not nil, then we will attempt to deserialize into
 	// ResponseBodyInto. If Destination is a []byte, then it will return the body as
 	// is.
+	// 返回结果,将响应体解析的对象
 	ResponseBodyInto any
 	// ResponseInto copies the \*http.Response of the corresponding request into the
 	// given address
@@ -601,6 +612,7 @@ func (cfg *RequestConfig) Execute() (err error) {
 }
 
 func ExecuteNewRequest(ctx context.Context, method string, u string, body any, dst any, opts ...RequestOption) error {
+	// 基于配置构造请求
 	cfg, err := NewRequestConfig(ctx, method, u, body, dst, opts...)
 	if err != nil {
 		return err

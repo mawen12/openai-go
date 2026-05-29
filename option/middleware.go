@@ -24,6 +24,7 @@ func WithDebugLog(logger *log.Logger) RequestOption {
 			logger = log.Default()
 		}
 
+		// 输出请求
 		if reqBytes, err := dumpRedactedRequest(req); err == nil {
 			logger.Printf("Request Content:\n%s\n", reqBytes)
 		}
@@ -33,6 +34,7 @@ func WithDebugLog(logger *log.Logger) RequestOption {
 			return resp, err
 		}
 
+		// 输出响应
 		if respBytes, err := dumpRedactedResponse(resp); err == nil {
 			logger.Printf("Response Content:\n%s\n", respBytes)
 		}
@@ -58,6 +60,7 @@ func dumpRedactedResponse(resp *http.Response) ([]byte, error) {
 	return httputil.DumpResponse(resp, true)
 }
 
+// redactDebugHeaders 移除敏感的请求头和响应头
 func redactDebugHeaders(headers http.Header) http.Header {
 	var redacted http.Header
 	for _, name := range sensitiveLogHeaders {

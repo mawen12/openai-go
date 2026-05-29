@@ -15,6 +15,8 @@ import (
 	"github.com/openai/openai-go/v3/shared/constant"
 )
 
+// 审核服务:识别文本和图像输入是否有害,即违禁词检测服务
+
 // Given text and/or image inputs, classifies if those inputs are potentially
 // harmful.
 //

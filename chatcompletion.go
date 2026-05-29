@@ -2961,7 +2961,10 @@ const (
 	ChatCompletionAllowedToolsModeRequired ChatCompletionAllowedToolsMode = "required"
 )
 
+// 请求参数
 type ChatCompletionNewParams struct {
+	// 消息,包含用户指定的,ai生成的,
+
 	// A list of messages comprising the conversation so far. Depending on the
 	// [model](https://platform.openai.com/docs/models) you use, different message
 	// types (modalities) are supported, like
@@ -2969,24 +2972,34 @@ type ChatCompletionNewParams struct {
 	// [images](https://platform.openai.com/docs/guides/vision), and
 	// [audio](https://platform.openai.com/docs/guides/audio).
 	Messages []ChatCompletionMessageParamUnion `json:"messages,omitzero" api:"required"`
+	// 使用的模型ID
+
 	// Model ID used to generate the response, like `gpt-4o` or `o3`. OpenAI offers a
 	// wide range of models with different capabilities, performance characteristics,
 	// and price points. Refer to the
 	// [model guide](https://platform.openai.com/docs/models) to browse and compare
 	// available models.
 	Model shared.ChatModel `json:"model,omitzero" api:"required"`
+	// 重复词频率惩罚,[-2.0, 2.0],正值会根据文本已出现的频率对模型进行惩罚
+
 	// Number between -2.0 and 2.0. Positive values penalize new tokens based on their
 	// existing frequency in the text so far, decreasing the model's likelihood to
 	// repeat the same line verbatim.
 	FrequencyPenalty param.Opt[float64] `json:"frequency_penalty,omitzero"`
+	// 是否输出 token 的对数概率
+
 	// Whether to return log probabilities of the output tokens or not. If true,
 	// returns the log probabilities of each output token returned in the `content` of
 	// `message`.
 	Logprobs param.Opt[bool] `json:"logprobs,omitzero"`
+	// 此次回答所使用用于完成回答 token 数量上限,包含文本输出和推理
+
 	// An upper bound for the number of tokens that can be generated for a completion,
 	// including visible output tokens and
 	// [reasoning tokens](https://platform.openai.com/docs/guides/reasoning).
 	MaxCompletionTokens param.Opt[int64] `json:"max_completion_tokens,omitzero"`
+	// 此次回答所使用的 token 数量上限,包含文本输出和推理
+
 	// The maximum number of [tokens](/tokenizer) that can be generated in the chat
 	// completion. This value can be used to control
 	// [costs](https://openai.com/api/pricing/) for text generated via API.
@@ -2995,14 +3008,21 @@ type ChatCompletionNewParams struct {
 	// compatible with
 	// [o-series models](https://platform.openai.com/docs/guides/reasoning).
 	MaxTokens param.Opt[int64] `json:"max_tokens,omitzero"`
+	// 每次输入消息要生成多个聊天完成选项,当设置为1时,消耗最小
+
 	// How many chat completion choices to generate for each input message. Note that
 	// you will be charged based on the number of generated tokens across all of the
 	// choices. Keep `n` as `1` to minimize costs.
 	N param.Opt[int64] `json:"n,omitzero"`
+	// 新词频率惩罚,[-2.0, 2.0],正值会根据新词是否已经出现对模型进行惩罚,
+	// 主要用于增加模型对于新话题的讨论度
+
 	// Number between -2.0 and 2.0. Positive values penalize new tokens based on
 	// whether they appear in the text so far, increasing the model's likelihood to
 	// talk about new topics.
 	PresencePenalty param.Opt[float64] `json:"presence_penalty,omitzero"`
+	// 
+
 	// This feature is in Beta. If specified, our system will make a best effort to
 	// sample deterministically, such that repeated requests with the same `seed` and
 	// parameters should return the same result. Determinism is not guaranteed, and you

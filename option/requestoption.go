@@ -29,6 +29,7 @@ type RequestOption = requestconfig.RequestOption
 // For security reasons, ensure that the base URL is trusted.
 func WithBaseURL(base string) RequestOption {
 	u, err := url.Parse(base)
+	// 在末尾补充 /
 	if err == nil && u.Path != "" && !strings.HasSuffix(u.Path, "/") {
 		u.Path += "/"
 	}
@@ -186,6 +187,7 @@ func WithJSONSet(key string, value any) RequestOption {
 				return err
 			}
 		} else {
+			// TODO by mawen should change to errors.New
 			return fmt.Errorf("cannot use WithJSONSet on a body that is not serialized as *bytes.Buffer")
 		}
 
@@ -210,6 +212,7 @@ func WithJSONDel(key string) RequestOption {
 			return nil
 		}
 
+		// TODO by mawen should change to errors.New
 		return fmt.Errorf("cannot use WithJSONDel on a body that is not serialized as *bytes.Buffer")
 	})
 }
